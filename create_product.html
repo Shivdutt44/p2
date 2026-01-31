@@ -1,0 +1,1611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Product | Premium Wizard</title>
+    <style>
+        :root {
+            /* Palette */
+            --primary: #059669; /* Emerald 600 */
+            --primary-light: #d1fae5;
+            --primary-dark: #064e3b;
+            --secondary: #3b82f6; /* Blue */
+            --bg-body: #f3f4f6;
+            --bg-card: #ffffff;
+            --text-main: #111827;
+            --text-muted: #6b7280;
+            --border-color: #e5e7eb;
+            --danger: #ef4444;
+            
+            /* Spacing & Radius */
+            --radius-lg: 16px;
+            --radius-md: 8px;
+            --radius-sm: 4px;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { box-sizing: border-box; outline: none; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        /* --- Main Container --- */
+        .wizard-container {
+            width: 50%;
+            max-width: 1000px;
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            position: relative;
+            animation: slideUp 0.6s ease-out;
+            margin: 0 auto;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- Header --- */
+        .wizard-header {
+            padding: 30px 40px;
+            border-bottom: 1px solid var(--border-color);
+            background: #fff;
+            text-align: center;
+        }
+
+        .wizard-header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            margin: 0 0 5px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            justify-content: center;
+        }
+        
+        .wizard-header p {
+            margin: 0;
+            color: var(--text-muted);
+            font-size: 14px;
+            text-align: center;
+        }
+
+        /* --- Stepper (Progress) --- */
+        .stepper-wrapper {
+            margin: 20px 0 30px 0;
+            display: flex;
+            justify-content: space-between; /* Distributes 3 items evenly */
+            position: relative;
+        }
+
+        /* Progress Line Background */
+        .stepper-progress-bg {
+            position: absolute;
+            top: 15px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--border-color);
+            z-index: 1;
+        }
+
+        /* Active Progress Line */
+        .stepper-progress-fill {
+            position: absolute;
+            top: 15px;
+            left: 0;
+            height: 2px;
+            background: var(--primary);
+            z-index: 1;
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        .stepper-item {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100px; /* Wider width for 3 items to fill space */
+        }
+
+        .step-counter {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #fff;
+            border: 2px solid var(--border-color);
+            border-radius: 50%;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--text-muted);
+            transition: var(--transition);
+        }
+
+        .step-name {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-muted);
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        /* Active State */
+        .stepper-item.active .step-counter {
+            border-color: var(--primary);
+            background: var(--primary);
+            color: #fff;
+            box-shadow: 0 0 0 4px var(--primary-light);
+        }
+        .stepper-item.active .step-name { color: var(--primary); font-weight: 600; }
+
+        /* Completed State */
+        .stepper-item.completed .step-counter {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #fff;
+        }
+        .stepper-item.completed .step-name { color: var(--primary); }
+
+        /* --- Step Content Panels --- */
+        .wizard-body {
+            padding: 20px 40px 40px 40px;
+            min-height: 400px;
+            position: relative;
+        }
+
+        .step-panel {
+            display: none; /* Hidden by default */
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        .step-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateX(10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* --- Form Elements --- */
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+        }
+
+        .section-title::before {
+            content: '';
+            display: block;
+            width: 4px;
+            height: 16px;
+            background-color: var(--primary);
+            border-radius: 2px;
+            margin-right: 10px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 640px) {
+            .form-grid { grid-template-columns: 1fr 1fr; }
+            .full-width { grid-column: span 2; }
+        }
+
+        @media (max-width: 640px) {
+            .form-grid { grid-template-columns: 1fr; }
+            .wizard-body { padding: 15px 20px 30px 20px; }
+            .wizard-header { padding: 20px; }
+            .wizard-footer { padding: 15px; }
+        }
+
+        .form-group { margin-bottom: 5px; }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 6px;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            color: var(--text-main);
+            background-color: #f9fafb;
+            transition: var(--transition);
+            margin-bottom: 10px;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            background-color: #fff;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-light);
+        }
+
+        textarea { min-height: 100px; resize: vertical; }
+
+        /* --- File Upload --- */
+        .file-upload-wrapper {
+            border: 2px dashed var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 30px;
+            text-align: center;
+            background-color: #f9fafb;
+            transition: var(--transition);
+            cursor: pointer;
+            position: relative;
+        }
+
+        .file-upload-wrapper:hover {
+            border-color: var(--primary);
+            background-color: #f0fdf4;
+        }
+
+        .file-upload-wrapper input[type="file"] {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            opacity: 0; cursor: pointer;
+        }
+
+        .image-preview {
+            margin-top: 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            gap: 10px;
+        }
+
+        .preview-item {
+            position: relative;
+            width: 100%;
+            padding-top: 100%;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .preview-item img {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            object-fit: cover;
+        }
+
+        /* --- Footer Navigation --- */
+        .wizard-footer {
+            padding: 20px 40px;
+            border-top: 1px solid var(--border-color);
+            background-color: #f9fafb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 10px 24px;
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-prev {
+            background-color: #fff;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+        }
+
+        .btn-prev:hover { background-color: #f3f4f6; }
+
+        .btn-next, .btn-submit {
+            background-color: var(--primary);
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(5, 150, 105, 0.3);
+        }
+
+        .btn-next:hover, .btn-submit:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* --- Loader & Status --- */
+        .status-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255,255,255,0.9);
+            z-index: 10;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .progress-container {
+            width: 60%;
+            background-color: #e5e7eb;
+            border-radius: 10px;
+            height: 6px;
+            margin-top: 15px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .loader {
+            width: 40px;
+            height: 40px;
+            border: 3px solid #e5e7eb;
+            border-top: 3px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+
+        /* =========================================
+           CUSTOM MULTI-CATEGORY SELECTOR STYLES
+           ========================================= */
+        .cat-select-wrapper {
+            position: relative;
+            margin-bottom: 10px;
+            width: 100%;
+        }
+
+        .cat-label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--text-main);
+        }
+
+        .cat-select-box {
+            position: relative;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            background: #f9fafb;
+            min-height: 42px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            padding: 4px 8px;
+            cursor: pointer;
+            transition: border 0.2s;
+        }
+
+        .cat-select-box:hover { border-color: #9ca3af; }
+        .cat-select-box.active {
+            border-color: var(--primary);
+            background-color: #fff;
+            box-shadow: 0 0 0 3px var(--primary-light);
+        }
+
+        .cat-placeholder { color: var(--text-muted); font-size: 14px; padding-left: 4px;}
+
+        .cat-tag {
+            background: #fff;
+            border: 1px solid var(--primary-color);
+            color: var(--primary-dark);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            margin: 2px;
+            display: inline-flex;
+            align-items: center;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .cat-tag span { margin-right: 6px; max-width: 100px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .cat-tag i { font-style: normal; cursor: pointer; font-weight: bold; opacity: 0.6; }
+        .cat-tag i:hover { opacity: 1; color: var(--danger); }
+
+        .cat-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 100%;
+            background: #fff;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            margin-top: 4px;
+            box-shadow: var(--shadow-lg);
+            max-height: 300px;
+            overflow-y: auto;
+            z-index: 50;
+            display: none;
+        }
+
+        .cat-dropdown.show { display: block; }
+
+        .cat-search-box {
+            padding: 8px;
+            border-bottom: 1px solid var(--border-color);
+            background: #f9fafb;
+            position: sticky;
+            top: 0;
+        }
+
+        .cat-search-input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        .cat-group-label {
+            padding: 8px 12px;
+            background: #f3f4f6;
+            color: var(--text-muted);
+            font-size: 11px;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .cat-option {
+            padding: 8px 12px;
+            cursor: pointer;
+            font-size: 13px;
+            color: var(--text-main);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .cat-option:hover { background: #f0fdf4; }
+        .cat-option.selected { background: var(--primary-light); color: var(--primary-dark); font-weight: 600; }
+        .cat-option.selected::after { content: '✓'; font-weight: bold; }
+        .hidden-option { display: none; }
+
+    </style>
+</head>
+<body>
+
+    <div class="wizard-container">
+        
+        <!-- Header -->
+        <div class="wizard-header">
+            <h1 id="headerTitle">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--primary);"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+                <span id="headerText">Create New Product</span>
+            </h1>
+            <p id="headerSubtext">Complete the steps below to add a new product to your inventory.</p>
+        </div>
+
+        <!-- Stepper -->
+        <div class="stepper-wrapper">
+            <div class="stepper-progress-bg"></div>
+            <div class="stepper-progress-fill" id="progressFill"></div>
+
+            <!-- Step 1 -->
+            <div class="stepper-item active" id="stepper-1">
+                <div class="step-counter">1</div>
+                <div class="step-name">User Profile</div>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="stepper-item" id="stepper-2">
+                <div class="step-counter">2</div>
+                <div class="step-name">Product Info</div>
+            </div>
+        </div>
+
+        <!-- Form Body -->
+        <form id="productForm">
+            <div class="wizard-body">
+                
+                <!-- STEP 1: User Profile -->
+                <div class="step-panel active" data-step="1">
+                    <div class="section-title">User Profile</div>
+                    <div class="form-grid">
+                        <!-- Profile Image Display -->
+                        <div class="form-group full-width" style="text-align: center; margin-bottom: 20px;">
+                            <div style="display: inline-block; position: relative;">
+                                <div id="profileImageContainer" style="width: 100px; height: 100px; border-radius: 50%; overflow: hidden; margin: 0 auto; border: 2px solid var(--primary); display: flex; align-items: center; justify-content: center; background-color: #f9fafb;">
+                                    <svg id="profileImagePlaceholder" width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" style="color: var(--primary);"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                                    <img id="profileImageDisplay" src="" alt="Profile Image" style="width: 100%; height: 100%; object-fit: cover; display: none;">
+                                </div>
+                                <input type="file" id="profileImage" name="profileImage" accept="image/*" style="display: none;">
+                                <button type="button" id="updateProfileImageBtn" style="position: absolute; bottom: -10px; right: 0; background: var(--primary); color: white; border: none; border-radius: 50%; width: 30px; height: 30px; cursor: pointer; display: flex; align-items: center; justify-content: center;">
+                                    ✏️
+                                </button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="name">Name *</label>
+                            <input type="text" id="name" name="name" placeholder="Enter your name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="gender">Gender</label>
+                            <select id="gender" name="gender">
+                                <option value="">Select Gender</option>
+                                <option value="male">Male</option>
+                                <option value="female">Female</option>
+                                <option value="other">Other</option>
+                                <option value="prefer-not-to-say">Prefer not to say</option>
+                            </select>
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="website">Website</label>
+                            <input type="url" id="website" name="website" placeholder="https://example.com">
+                        </div>
+                        <div class="form-group full-width">
+                            <label>Social Media Links</label>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                                <input type="url" id="facebook" name="facebook" placeholder="Facebook URL">
+                                <input type="url" id="twitter" name="twitter" placeholder="Twitter URL">
+                                <input type="url" id="instagram" name="instagram" placeholder="Instagram URL">
+                                <input type="url" id="linkedin" name="linkedin" placeholder="LinkedIn URL">
+                            </div>
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="businessAddress">Business Address</label>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-bottom: 15px;">
+                                <div class="form-group" style="margin-bottom: 0;">
+                                    <label for="country">Country</label>
+                                    <select id="country" name="country">
+                                        <option value="">Select Country</option>
+                                    </select>
+                                </div>
+                                <div class="form-group" style="margin-bottom: 0;">
+                                    <label for="state">State</label>
+                                    <select id="state" name="state">
+                                        <option value="">Select State</option>
+                                    </select>
+                                </div>
+                                <div class="form-group" style="margin-bottom: 0;">
+                                    <label for="city">City</label>
+                                    <select id="city" name="city">
+                                        <option value="">Select City</option>
+                                    </select>
+                                </div>
+                                <div class="form-group" style="margin-bottom: 0;">
+                                    <label for="postalCode">Postal Code</label>
+                                    <input type="text" id="postalCode" name="postalCode" placeholder="Enter postal code">
+                                </div>
+                            </div>
+                            <textarea id="businessAddress" name="businessAddress" rows="3" placeholder="Enter your business address"></textarea>
+                        </div>
+                        <div class="form-group full-width">
+                            <label>Contact Information</label>
+                            <p style="color:var(--text-muted); margin-bottom:20px; font-size:14px;">Where should customers reach you?</p>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="mobile">Mobile Number</label>
+                                    <input type="text" id="mobile" name="mobile" placeholder="+1 234 567 890">
+                                </div>
+                                <div class="form-group">
+                                    <label for="email">Email ID</label>
+                                    <input type="email" id="email" name="email" placeholder="contact@example.com">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STEP 2: Product Details + Images -->
+                <div class="step-panel" data-step="2">
+                    <div class="section-title">Product Details</div>
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <label for="title">Product Title *</label>
+                            <input type="text" id="title" name="title" placeholder="e.g. Summer Collection T-Shirt" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="vendor">Vendor *</label>
+                            <input type="text" id="vendor" name="vendor" placeholder="e.g. Nike" required>
+                        </div>
+
+                        <div class="form-group">
+                            <!-- Custom Component Here -->
+                            <div class="cat-select-wrapper">
+                                <label class="cat-label" for="productType">Product Type <span style="color:red">*</span></label>
+                                <div class="cat-select-box" tabindex="0">
+                                    <span class="cat-placeholder">Select Categories...</span>
+                                </div>
+                                <input type="hidden" name="contact[Category]" class="cat-hidden-input" required>
+                                <div class="cat-dropdown">
+                                    <div class="cat-search-box">
+                                        <input type="text" placeholder="Search categories..." class="cat-search-input">
+                                    </div>
+                                    <div class="cat-list"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="description">Description *</label>
+                            <textarea id="description" name="description" rows="4" placeholder="Detailed product description..." required></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="status">Status</label>
+                            <select id="status" name="status">
+                                <option value="draft" selected>Draft</option>
+                                <option value="active">Active</option>
+                            </select>
+                        </div>
+
+                        <!-- IMAGE UPLOAD SECTION MOVED HERE -->
+                        <div class="form-group full-width" style="margin-top: 20px;">
+                            <label>Product Images</label>
+                            <div class="file-upload-wrapper">
+                                <input type="file" id="images" name="images" multiple accept="image/*">
+                                <div>
+                                    <span style="font-size: 24px; display: block; margin-bottom: 5px;">📷</span>
+                                    <strong style="color:var(--primary)">Click to upload</strong> or drag and drop<br>
+                                    <span style="font-size: 12px; color: #9ca3af;">SVG, PNG, JPG or GIF</span>
+                                </div>
+                            </div>
+                            <div class="image-preview" id="imagePreview"></div>
+                        </div>
+                        <!-- END IMAGE UPLOAD -->
+
+                    </div>
+                </div>
+
+                <!-- Loading Overlay -->
+                <div class="status-overlay" id="statusArea">
+                    <div class="loader"></div>
+                    <h3 id="statusText" style="margin: 15px 0 5px 0; font-size: 18px; color: var(--text-main);">Processing...</h3>
+                    <div class="progress-container">
+                        <div class="progress-bar" id="progressBar"></div>
+                    </div>
+                    <span id="progressPercent" style="font-size: 12px; color: var(--text-muted); margin-top: 5px; display:block;">0%</span>
+                </div>
+
+            </div>
+
+            <!-- Footer Buttons -->
+            <div class="wizard-footer">
+                <button type="button" class="btn btn-prev" id="prevBtn" onclick="nextPrev(-1)" disabled>Back</button>
+                <button type="button" class="btn btn-next" id="nextBtn" onclick="nextPrev(1)">Next Step</button>
+                <button type="submit" class="btn btn-submit" id="submitBtn" style="display:none;">Create Product</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Script Logic -->
+    <script>
+        // ===========================================
+        // 1. WIZARD NAVIGATION LOGIC
+        // ===========================================
+        let currentTab = 0; // 0-based index
+        const tabs = document.querySelectorAll(".step-panel");
+        const stepperItems = document.querySelectorAll(".stepper-item");
+        const progressFill = document.getElementById("progressFill");
+        const prevBtn = document.getElementById("prevBtn");
+        const nextBtn = document.getElementById("nextBtn");
+        const submitBtn = document.getElementById("submitBtn");
+
+        function showTab(n) {
+            // Hide all tabs
+            tabs.forEach(tab => tab.classList.remove("active"));
+            // Show current tab
+            tabs[n].classList.add("active");
+
+            // Update Stepper UI
+            stepperItems.forEach((item, index) => {
+                item.classList.remove("active");
+                item.classList.remove("completed");
+                if (index < n) {
+                    item.classList.add("completed");
+                } else if (index === n) {
+                    item.classList.add("active");
+                }
+            });
+
+            // Update Progress Line Width
+            // Now there are 3 steps (tabs.length = 3).
+            // Intervals = 2.
+            // Step 1 (index 0): 0%
+            // Step 2 (index 1): 50%
+            // Step 3 (index 2): 100%
+            let percent = (n / (tabs.length - 1)) * 100;
+            progressFill.style.width = percent + "%";
+
+            // Button Visibility
+            if (n == 0) {
+                prevBtn.disabled = true;
+                prevBtn.style.opacity = "0.5";
+            } else {
+                prevBtn.disabled = false;
+                prevBtn.style.opacity = "1";
+            }
+
+            // Submit button appears on the last step (Step 3)
+            if (n == tabs.length - 1) {
+                nextBtn.style.display = "none";
+                submitBtn.style.display = "inline-flex";
+            } else {
+                nextBtn.style.display = "inline-flex";
+                submitBtn.style.display = "none";
+            }
+        }
+
+        function nextPrev(n) {
+            // Validate before moving next
+            if (n == 1 && !validateForm()) return false;
+
+            // Hide current
+            tabs[currentTab].classList.remove("active");
+            
+            // Move index
+            currentTab = currentTab + n;
+            
+            // Show new
+            showTab(currentTab);
+        }
+
+        function validateForm() {
+            let valid = true;
+            const inputs = tabs[currentTab].querySelectorAll("input[required], select[required], textarea[required]");
+            
+            // Check standard inputs
+            inputs.forEach(input => {
+                if (input.value.trim() === "") {
+                    input.style.borderColor = "var(--danger)";
+                    valid = false;
+                } else {
+                    input.style.borderColor = "var(--border-color)";
+                }
+            });
+
+            // Check Custom Category Selector inside current tab
+            const currentPanel = tabs[currentTab];
+            const catWrapper = currentPanel.querySelector('.cat-select-wrapper');
+            
+            if (catWrapper) {
+                const hiddenInput = catWrapper.querySelector('.cat-hidden-input');
+                const selectBox = catWrapper.querySelector('.cat-select-box');
+                if (hiddenInput.value.trim() === "") {
+                    selectBox.style.borderColor = "var(--danger)";
+                    valid = false;
+                } else {
+                    selectBox.style.borderColor = "var(--border-color)";
+                }
+            }
+
+            if (!valid) {
+                const panel = tabs[currentTab];
+                panel.style.animation = "shake 0.3s";
+                setTimeout(() => panel.style.animation = "", 300);
+            }
+            return valid;
+        }
+
+        // Add shake keyframes
+        const styleSheet = document.createElement("style");
+        styleSheet.innerText = `
+            @keyframes shake {
+                0% { transform: translateX(0); }
+                25% { transform: translateX(-5px); }
+                50% { transform: translateX(5px); }
+                75% { transform: translateX(-5px); }
+                100% { transform: translateX(0); }
+            }
+        `;
+        document.head.appendChild(styleSheet);
+
+        // Initialize First Tab
+        showTab(0);
+
+        // Update header text based on current step
+        function updateHeaderText() {
+            const headerText = document.getElementById('headerText');
+            const headerSubtext = document.getElementById('headerSubtext');
+            
+            if (currentTab === 0) {
+                headerText.textContent = 'User Profile Setup';
+                headerSubtext.textContent = 'Please provide your personal and contact information.';
+            } else if (currentTab === 1) {
+                headerText.textContent = 'Product Details';
+                headerSubtext.textContent = 'Enter the details of the product you want to create.';
+            }
+        }
+
+        // Update header when tab changes
+        function showTab(n) {
+            // Hide all tabs
+            tabs.forEach(tab => tab.classList.remove("active"));
+            // Show current tab
+            tabs[n].classList.add("active");
+
+            // Update Stepper UI
+            stepperItems.forEach((item, index) => {
+                item.classList.remove("active");
+                item.classList.remove("completed");
+                if (index < n) {
+                    item.classList.add("completed");
+                } else if (index === n) {
+                    item.classList.add("active");
+                }
+            });
+
+            // Update Progress Line Width
+            // Now there are 3 steps (tabs.length = 3).
+            // Intervals = 2.
+            // Step 1 (index 0): 0%
+            // Step 2 (index 1): 50%
+            // Step 3 (index 2): 100%
+            let percent = (n / (tabs.length - 1)) * 100;
+            progressFill.style.width = percent + "%";
+
+            // Button Visibility
+            if (n == 0) {
+                prevBtn.disabled = true;
+                prevBtn.style.opacity = "0.5";
+            } else {
+                prevBtn.disabled = false;
+                prevBtn.style.opacity = "1";
+            }
+
+            // Submit button appears on the last step (Step 3)
+            if (n == tabs.length - 1) {
+                nextBtn.style.display = "none";
+                submitBtn.style.display = "inline-flex";
+            } else {
+                nextBtn.style.display = "inline-flex";
+                submitBtn.style.display = "none";
+            }
+
+            // Update current tab index
+            currentTab = n;
+            
+            // Update header text
+            updateHeaderText();
+        }
+
+
+        // ===========================================
+        // 2. IMAGE PREVIEW LOGIC (Step 1)
+        // ===========================================
+        document.getElementById('images').addEventListener('change', function(event) {
+            const preview = document.getElementById('imagePreview');
+            preview.innerHTML = ''; // Clear previous
+            const files = event.target.files;
+            if (files.length === 0) return;
+
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                if (!file.type.startsWith('image/')) continue;
+
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const itemDiv = document.createElement('div');
+                    itemDiv.className = 'preview-item';
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    itemDiv.appendChild(img);
+                    preview.appendChild(itemDiv);
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Profile Image Preview Logic
+        document.getElementById('profileImage').addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            if (file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const placeholder = document.getElementById('profileImagePlaceholder');
+                    const display = document.getElementById('profileImageDisplay');
+                    
+                    placeholder.style.display = 'none';
+                    display.style.display = 'block';
+                    display.src = e.target.result;
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Update Profile Image Button Logic
+        document.getElementById('updateProfileImageBtn').addEventListener('click', function() {
+            document.getElementById('profileImage').click();
+        });
+
+        // Trigger file upload when clicking on the profile image container
+        document.getElementById('profileImageContainer').addEventListener('click', function() {
+            document.getElementById('profileImage').click();
+        });
+
+
+        // ===========================================
+        // 3. FORM SUBMISSION LOGIC
+        // ===========================================
+        
+        // Test server connection on load
+        async function testServerConnection() {
+            try {
+                const response = await fetch('http://localhost:3001/health');
+                if (response.ok) {
+                    const data = await response.json();
+                    console.log('Server connection successful:', data);
+                    return true;
+                } else {
+                    console.error('Server returned error status:', response.status);
+                    return false;
+                }
+            } catch (error) {
+                console.error('Server connection failed:', error);
+                alert('Server is not running! Please start the server with: node server.js');
+                return false;
+            }
+        }
+        
+        // Test connection when page loads
+        testServerConnection();
+        
+        // Add error modal HTML dynamically
+        const errorModalHTML = `
+            <div id="errorModal" style="
+                display: none;
+                position: fixed;
+                top: 0; left: 0; width: 100%; height: 100%;
+                background: rgba(0,0,0,0.5);
+                z-index: 1000;
+                align-items: center;
+                justify-content: center;
+            ">
+                <div style="
+                    background: white;
+                    padding: 30px;
+                    border-radius: 12px;
+                    max-width: 500px;
+                    width: 90%;
+                    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+                ">
+                    <div style="
+                        width: 50px; height: 50px;
+                        background: #fee2e2;
+                        border-radius: 50%;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        margin-bottom: 15px;
+                    ">
+                        <span style="font-size: 24px;">❌</span>
+                    </div>
+                    <h2 style="margin: 0 0 10px 0; color: #dc2626;">Error Details</h2>
+                    <div id="errorModalContent" style="text-align: left;"></div>
+                    <button onclick="document.getElementById('errorModal').style.display='none'" style="
+                        margin-top: 20px;
+                        padding: 10px 24px;
+                        background: #dc2626;
+                        color: white;
+                        border: none;
+                        border-radius: 8px;
+                        cursor: pointer;
+                        font-weight: 600;
+                    ">Close</button>
+                </div>
+            </div>
+        `;
+        document.body.insertAdjacentHTML('beforeend', errorModalHTML);
+        
+        function showErrorModal(errorData) {
+            const modal = document.getElementById('errorModal');
+            const content = document.getElementById('errorModalContent');
+            
+            let detailsHTML = `
+                <div style="margin-bottom: 15px;">
+                    <strong style="color: #dc2626; font-size: 16px;">${errorData.error || 'Unknown Error'}</strong>
+                </div>
+                <div style="background: #f3f4f6; padding: 15px; border-radius: 8px; margin-bottom: 15px;">
+                    <p style="margin: 5px 0;"><strong>📍 Error Source:</strong> ${errorData.errorSource || 'Unknown'}</p>
+                    <p style="margin: 5px 0;"><strong>⏰ Time:</strong> ${errorData.timestamp || 'N/A'}</p>
+                </div>
+            `;
+            
+            if (errorData.errorDetails) {
+                if (typeof errorData.errorDetails === 'object') {
+                    detailsHTML += '<strong>Technical Details:</strong><pre style="background: #1f2937; color: #10b981; padding: 15px; border-radius: 8px; overflow-x: auto; font-size: 12px;">' + JSON.stringify(errorData.errorDetails, null, 2) + '</pre>';
+                } else {
+                    detailsHTML += `<p><strong>Details:</strong> ${errorData.errorDetails}</p>`;
+                }
+            }
+            
+            content.innerHTML = detailsHTML;
+            modal.style.display = 'flex';
+        }
+        
+        document.getElementById('productForm').addEventListener('submit', async function(event) {
+            event.preventDefault();
+            
+            // Validate one last time
+            if (!validateForm()) return;
+
+            // UI Updates
+            const statusArea = document.getElementById('statusArea');
+            const progressBar = document.getElementById('progressBar');
+            const progressText = document.getElementById('progressPercent');
+            const statusText = document.getElementById('statusText');
+            
+            statusArea.style.display = 'flex';
+
+            // Helper function
+            const setProgress = (percent, text) => {
+                progressBar.style.width = percent + '%';
+                progressText.innerText = percent + '%';
+                if(text) statusText.innerText = text;
+            };
+
+            setProgress(10, 'Preparing data...');
+
+            const fileInput = document.getElementById('images');
+            const files = fileInput.files;
+            const images = [];
+
+            setProgress(20, 'Processing images...');
+
+            // Convert images
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                try {
+                    const base64Image = await convertFileToBase64(file);
+                    images.push({
+                        attachment: base64Image.split(',')[1],
+                        filename: file.name,
+                        alt: file.name
+                    });
+                } catch (err) { console.error(err); }
+            }
+
+            setProgress(40, 'Processing user data...');
+
+            // Handle profile image upload
+            const profileImageInput = document.getElementById('profileImage');
+            const profileImageFile = profileImageInput.files[0];
+            let profileImageBase64 = '';
+            
+            if (profileImageFile) {
+                profileImageBase64 = await convertFileToBase64(profileImageFile);
+                profileImageBase64 = profileImageBase64.split(',')[1];
+            }
+
+            // Get full country name from the select option
+            const countrySelect = document.getElementById('country');
+            const countryOption = countrySelect.options[countrySelect.selectedIndex];
+            const countryName = countryOption.textContent || '';
+
+            // Get full state name from the select option
+            const stateSelect = document.getElementById('state');
+            const stateOption = stateSelect.options[stateSelect.selectedIndex];
+            const stateName = stateOption.textContent || '';
+
+            // Prepare Product Data
+            const productTypeElement = document.querySelector('.cat-hidden-input');
+            const productTypeValue = productTypeElement ? productTypeElement.value : '';
+            
+            const productData = {
+                title: document.getElementById('title').value,
+                vendor: document.getElementById('vendor').value,
+                product_type: productTypeValue,
+                body_html: document.getElementById('description').value,
+                status: document.getElementById('status').value,
+                images: images,
+                metafields: [
+                   { key: 'phone_number', value: document.getElementById('mobile').value, type: 'single_line_text_field', namespace: 'custom' },
+                   { key: 'email', value: document.getElementById('email').value, type: 'single_line_text_field', namespace: 'custom' },
+                   { key: 'country', value: countryName, type: 'single_line_text_field', namespace: 'custom' },
+                   { key: 'state', value: stateName, type: 'single_line_text_field', namespace: 'custom' },
+                   { key: 'city', value: document.getElementById('city').value, type: 'single_line_text_field', namespace: 'custom' },
+                   { key: 'postal_code', value: document.getElementById('postalCode').value, type: 'single_line_text_field', namespace: 'custom' }
+               ],
+               name: document.getElementById('name').value,
+               gender: document.getElementById('gender').value,
+               profileImage: profileImageBase64,
+               website: document.getElementById('website').value,
+               facebook: document.getElementById('facebook').value,
+               twitter: document.getElementById('twitter').value,
+               instagram: document.getElementById('instagram').value,
+               linkedin: document.getElementById('linkedin').value,
+               businessAddress: document.getElementById('businessAddress').value,
+               postalCode: document.getElementById('postalCode').value
+            };
+
+            // Prepare Customer Data
+            const nameValue = document.getElementById('name').value;
+            const nameParts = nameValue.split(' ');
+            const firstName = nameParts[0] || '';
+            const lastName = nameParts.slice(1).join(' ') || '';
+
+            const customerData = {
+                first_name: firstName,
+                last_name: lastName,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('mobile').value,
+                address: document.getElementById('businessAddress').value,
+                city: document.getElementById('city').value,
+                state: stateName,
+                country: countryName,
+                postalCode: document.getElementById('postalCode').value
+            };
+
+            setProgress(50, 'Creating customer...');
+
+            try {
+                // Execute both APIs simultaneously
+                const [productResponse, customerResponse] = await Promise.all([
+                    fetch('http://localhost:3001/create-product', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(productData)
+                    }),
+                    fetch('http://localhost:3001/create-customer', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(customerData)
+                    })
+                ]);
+
+                setProgress(90, 'Finalizing...');
+
+                // Check product response
+                if (!productResponse.ok) {
+                    const errorText = await productResponse.text();
+                    console.error('Product API Error Response:', errorText);
+                    throw new Error(JSON.stringify({
+                        error: 'Product creation failed',
+                        errorSource: 'Product API',
+                        errorDetails: { response_text: errorText.substring(0, 500) },
+                        httpStatus: productResponse.status
+                    }));
+                }
+
+                // Check customer response
+                if (!customerResponse.ok) {
+                    const errorText = await customerResponse.text();
+                    console.error('Customer API Error Response:', errorText);
+                    throw new Error(JSON.stringify({
+                        error: 'Customer creation failed',
+                        errorSource: 'Customer API',
+                        errorDetails: { response_text: errorText.substring(0, 500) },
+                        httpStatus: customerResponse.status
+                    }));
+                }
+
+                const productResult = await productResponse.json();
+                const customerResult = await customerResponse.json();
+                
+                console.log('Product created:', productResult);
+                console.log('Customer created:', customerResult);
+
+                // Success UI
+                statusText.innerText = "Success!";
+                statusText.style.color = "var(--primary)";
+                document.querySelector('.loader').style.borderTopColor = "var(--primary)";
+                
+                setTimeout(() => {
+                    alert('Product and Customer created successfully!\n\nProduct ID: ' + productResult.id + '\nCustomer ID: ' + (customerResult.customer?.id || customerResult.id));
+                    window.location.reload();
+                }, 1000);
+
+            } catch (error) {
+                console.error('Full error:', error);
+                statusText.innerText = "Error";
+                statusText.style.color = "var(--danger)";
+                document.querySelector('.loader').style.borderTopColor = "var(--danger)";
+                
+                // Parse error data and show detailed modal
+                try {
+                    const errorData = JSON.parse(error.message);
+                    showErrorModal(errorData);
+                } catch (parseError) {
+                    // Fallback to simple alert if parsing fails
+                    showErrorModal({
+                        error: 'Error occurred',
+                        errorSource: 'Unknown',
+                        errorDetails: error.message
+                    });
+                }
+                
+                setTimeout(() => {
+                    statusArea.style.display = 'none';
+                }, 2000);
+            }
+        });
+
+        function convertFileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = error => reject(error);
+                reader.readAsDataURL(file);
+            });
+        }
+
+
+        // ===========================================
+        // 4. COUNTRY, STATE, CITY API IMPLEMENTATION
+        // ===========================================
+        const countryConfig = {
+            cUrl: 'https://api.countrystatecity.in/v1/countries',
+            ckey: 'NHhvOEcyWk50N2Vna3VFTE00bFp3MjFKR0ZEOUhkZlg4RTk1MlJlaA=='
+        };
+        
+        // Country API Object
+        window.Country = {
+            async getAllCountries() {
+                try {
+                    const response = await fetch(countryConfig.cUrl, {
+                        headers: { "X-CSCAPI-KEY": countryConfig.ckey }
+                    });
+                    if (!response.ok) throw new Error('Failed to fetch countries');
+                    return await response.json();
+                } catch (error) {
+                    console.error('Error loading countries:', error);
+                    return [];
+                }
+            },
+            
+            async getStatesOfCountry(countryIsoCode) {
+                try {
+                    const response = await fetch(`${countryConfig.cUrl}/${countryIsoCode}/states`, {
+                        headers: { "X-CSCAPI-KEY": countryConfig.ckey }
+                    });
+                    if (!response.ok) throw new Error('Failed to fetch states');
+                    return await response.json();
+                } catch (error) {
+                    console.error('Error loading states:', error);
+                    return [];
+                }
+            },
+            
+            async getCitiesOfState(countryIsoCode, stateIsoCode) {
+                try {
+                    const response = await fetch(`${countryConfig.cUrl}/${countryIsoCode}/states/${stateIsoCode}/cities`, {
+                        headers: { "X-CSCAPI-KEY": countryConfig.ckey }
+                    });
+                    if (!response.ok) throw new Error('Failed to fetch cities');
+                    return await response.json();
+                } catch (error) {
+                    console.error('Error loading cities:', error);
+                    return [];
+                }
+            }
+        };
+        
+        // ===========================================
+        // 5. COUNTRY, STATE, CITY DROPDOWN LOGIC
+        // ===========================================
+        document.addEventListener('DOMContentLoaded', function() {
+            const countrySelect = document.getElementById('country');
+            const stateSelect = document.getElementById('state');
+            const citySelect = document.getElementById('city');
+            
+            // Disable state and city initially
+            stateSelect.disabled = true;
+            citySelect.disabled = true;
+            stateSelect.style.pointerEvents = 'none';
+            citySelect.style.pointerEvents = 'none';
+            
+            // Default values
+            const defaultCountry = 'IN';
+            const defaultState = 'CT';
+            const defaultCity = 'Pendra';
+            
+            // Load countries
+            window.Country.getAllCountries()
+                .then(countries => {
+                    countries.forEach(country => {
+                        const option = document.createElement('option');
+                        option.value = country.iso2;
+                        option.textContent = country.name;
+                        option.dataset.isoCode = country.iso2;
+                        countrySelect.appendChild(option);
+                    });
+                    
+                    // Set default country
+                    countrySelect.value = defaultCountry;
+                    
+                    // Load states for default country
+                    loadStatesForDefault();
+                })
+                .catch(e => console.error('Error loading countries:', e));
+            
+            // Load states for default country
+            function loadStatesForDefault() {
+                const selectedCountryCode = defaultCountry;
+                stateSelect.disabled = false;
+                stateSelect.style.pointerEvents = 'auto';
+                
+                window.Country.getStatesOfCountry(selectedCountryCode)
+                    .then(states => {
+                        stateSelect.innerHTML = '<option value="">Select State</option>';
+                        states.forEach(state => {
+                            const option = document.createElement('option');
+                            option.value = state.iso2;
+                            option.textContent = state.name;
+                            option.dataset.isoCode = state.iso2;
+                            stateSelect.appendChild(option);
+                        });
+                        
+                        // Set default state
+                        stateSelect.value = defaultState;
+                        
+                        // Load cities for default state
+                        loadCitiesForDefault();
+                    })
+                    .catch(e => console.error('Error loading states:', e));
+            }
+            
+            // Load cities for default state
+            function loadCitiesForDefault() {
+                const selectedCountryCode = defaultCountry;
+                const selectedStateCode = defaultState;
+                
+                citySelect.disabled = false;
+                citySelect.style.pointerEvents = 'auto';
+                
+                window.Country.getCitiesOfState(selectedCountryCode, selectedStateCode)
+                    .then(cities => {
+                        citySelect.innerHTML = '<option value="">Select City</option>';
+                        cities.forEach(city => {
+                            const option = document.createElement('option');
+                            option.value = city.name;
+                            option.textContent = city.name;
+                            citySelect.appendChild(option);
+                        });
+                        
+                        // Set default city
+                        citySelect.value = defaultCity;
+                    })
+                    .catch(e => console.error('Error loading cities:', e));
+            }
+            
+            // Country change handler
+            countrySelect.addEventListener('change', function() {
+                const selectedCountryCode = countrySelect.value;
+                
+                // Clear state and city
+                stateSelect.innerHTML = '<option value="">Select State</option>';
+                citySelect.innerHTML = '<option value="">Select City</option>';
+                
+                // Disable state and city
+                stateSelect.disabled = true;
+                citySelect.disabled = true;
+                stateSelect.style.pointerEvents = 'none';
+                citySelect.style.pointerEvents = 'none';
+                
+                if (selectedCountryCode) {
+                    stateSelect.disabled = false;
+                    stateSelect.style.pointerEvents = 'auto';
+                    
+                    window.Country.getStatesOfCountry(selectedCountryCode)
+                        .then(states => {
+                            states.forEach(state => {
+                                const option = document.createElement('option');
+                                option.value = state.iso2;
+                                option.textContent = state.name;
+                                option.dataset.isoCode = state.iso2;
+                                stateSelect.appendChild(option);
+                            });
+                        })
+                        .catch(e => console.error('Error loading states:', e));
+                }
+            });
+            
+            // State change handler
+            stateSelect.addEventListener('change', function() {
+                const selectedCountryCode = countrySelect.value;
+                const selectedStateCode = stateSelect.value;
+                
+                // Clear city
+                citySelect.innerHTML = '<option value="">Select City</option>';
+                
+                // Disable city
+                citySelect.disabled = true;
+                citySelect.style.pointerEvents = 'none';
+                
+                if (selectedCountryCode && selectedStateCode) {
+                    citySelect.disabled = false;
+                    citySelect.style.pointerEvents = 'auto';
+                    
+                    window.Country.getCitiesOfState(selectedCountryCode, selectedStateCode)
+                        .then(cities => {
+                            cities.forEach(city => {
+                                const option = document.createElement('option');
+                                option.value = city.name;
+                                option.textContent = city.name;
+                                citySelect.appendChild(option);
+                            });
+                        })
+                        .catch(e => console.error('Error loading cities:', e));
+                }
+            });
+            
+            // ===========================================
+            // CATEGORY SELECTOR DATA
+            // ===========================================
+            const categoryData = [
+                { label: "Food & Dining", options: ["Restaurant", "Cafe & Coffee Shop", "Bakery", "Sweets Shop", "Fast Food", "Ice Cream Parlor", "Food Truck", "Catering Service", "Bar & Pub", "Juice Bar", "Vegetarian / Vegan"] },
+                { label: "Retail & Shopping", options: ["Clothing Store", "Electronics", "Grocery / Supermarket", "Mobile Store", "Furniture", "Jewelry", "Footwear", "Optical / Eyewear", "Pharmacy / Medical", "Hardware Store", "Sports Goods", "Books & Stationery", "Gift Shop", "Toy Store", "Cosmetics", "Maternity Wear", "Lingerie", "Uniforms", "Second Hand"] },
+                { label: "Professional Services", options: ["Accountant / CA", "Lawyer / Legal", "Business Consultant", "Real Estate Agent", "Insurance Agent", "Architect", "Interior Designer", "Event Planner", "Photographer", "Translation Service", "Security Services", "Detective Agency", "Notary Public"] },
+                { label: "Home & Repair", options: ["Plumber", "Electrician", "Carpenter", "Painter", "Cleaning Services", "AC Repair", "Pest Control", "Packers & Movers", "Water Purifier Service", "Laundry & Dry Cleaning", "Gardening / Landscaping", "Swimming Pool Maintenance", "Feng Shui / Vastu"] },
+                { label: "Health & Wellness", options: ["Hospital", "Clinic", "Dentist", "Gym / Fitness", "Yoga Studio", "Spa & Massage", "Ayurveda", "Pathology Lab", "Physiotherapy", "Psychologist / Counselor", "Nursing Home", "Veterinary Clinic"] },
+                { label: "Education", options: ["School", "College", "Coaching Center", "Tuition Classes", "Music / Dance Class", "Art Class", "Preschool / Daycare", "Library", "Study Abroad Consultant", "Language Classes", "Skill Training / ITI", "Driving School"] },
+                { label: "Automotive", options: ["Car Dealer", "Bike Dealer", "Car Service Center", "Bike Service Center", "Car Wash", "Tyre & Battery", "Car Rental", "Towing Service", "Car Accessories", "Driving School", "Fuel Station"] },
+                { label: "Technology", options: ["Software Company", "Web Design", "Mobile App Dev", "Laptop/Mobile Repair", "ISP / Internet", "CCTV & Security", "Cyber Cafe", "Data Center", "Cloud Services", "IT Hardware Sales"] },
+                { label: "Travel & Hospitality", options: ["Hotel / Lodge", "Travel Agent", "Guest House", "Resort", "Tour Operator", "Visa Consultant", "Airline Ticketing", "Cruise Booking", "Homestay"] },
+                { label: "Beauty & Fashion", options: ["Salon / Parlour", "Beauty Spa", "Makeup Artist", "Mehndi Artist", "Bridal Wear", "Tailor / Boutique", "Tattoo Studio", "Gym / Fitness", "Modelling Agency", "Personal Stylist"] },
+                { label: "Finance", options: ["Bank", "ATM", "Microfinance", "Chit Fund", "Tax Consultant", "Loan Service", "Stock Broker", "Financial Advisor", "Forex Service"] },
+                { label: "Entertainment", options: ["Cinema / Theater", "Gaming Zone", "Event Venue", "Party Hall", "Club", "Amusement Park", "Disco / Nightclub", "Karaoke Bar", "Casino", "Arcade"] },
+                { label: "Media & Advertising", options: ["Newspaper", "TV Channel", "Radio Station", "Digital Marketing", "Printing Press", "Signage", "Public Relations (PR)", "Video Production"] },
+                { label: "Construction & Industrial", options: ["Civil Contractor", "Building Material Supplier", "Cement / Steel", "Interiors", "Solar Installation", "Elevators / Lifts", "Security Systems", "Fire Safety", "Glass & Aluminum", "Demolition"] },
+                { label: "Logistics & Supply Chain", options: ["Courier Service", "Cargo / Freight", "Warehouse / Storage", "Logistics Company", "Customs Broker", "Shipping Agent", "Packaging Service"] },
+                { label: "B2B & Manufacturing", options: ["Manufacturer", "Wholesaler", "Distributor", "Exporter / Importer", "Machinery Supplier", "Chemical Supplier", "Textile Mill", "Plastic Products"] },
+                { label: "Agriculture & Pets", options: ["Farm Equipment", "Seed / Fertilizer", "Dairy Farm", "Poultry Farm", "Pet Shop", "Pet Grooming", "Florist", "Nursery (Plants)", "Fish Farming"] },
+                { label: "Religious, NGO & Govt", options: ["Temple", "Mosque", "Church", "NGO / Trust", "Charity", "Government Office", "Embassy / Consulate", "Political Party Office"] },
+                { label: "Other", options: ["General Store", "Other"] }
+            ];
+
+            const wrappers = document.querySelectorAll('.cat-select-wrapper');
+
+            wrappers.forEach(wrapper => {
+                const instanceId = 'cat-' + Math.random().toString(36).substr(2, 9);
+                const selectBox = wrapper.querySelector('.cat-select-box');
+                const dropdown = wrapper.querySelector('.cat-dropdown');
+                const optionsList = wrapper.querySelector('.cat-list');
+                const searchInput = wrapper.querySelector('.cat-search-input');
+                const hiddenInput = wrapper.querySelector('.cat-hidden-input');
+                
+                let selectedValues = [];
+
+                function init() {
+                    optionsList.innerHTML = '';
+                    categoryData.forEach(group => {
+                        const groupDiv = document.createElement('div');
+                        groupDiv.className = 'cat-group-label';
+                        groupDiv.textContent = group.label;
+                        optionsList.appendChild(groupDiv);
+
+                        group.options.forEach(opt => {
+                            const optDiv = document.createElement('div');
+                            optDiv.className = 'cat-option';
+                            optDiv.textContent = opt;
+                            optDiv.dataset.value = opt;
+                            optDiv.addEventListener('click', (e) => { e.stopPropagation(); toggleSelection(opt); });
+                            optionsList.appendChild(optDiv);
+                        });
+                    });
+                }
+
+                function toggleSelection(value) {
+                    if (selectedValues.includes(value)) {
+                        selectedValues = selectedValues.filter(v => v !== value);
+                    } else {
+                        selectedValues.push(value);
+                    }
+                    render();
+                }
+
+                function render() {
+                    selectBox.innerHTML = '';
+                    if (selectedValues.length === 0) {
+                        selectBox.innerHTML = '<span class="cat-placeholder">Select Categories...</span>';
+                    } else {
+                        selectedValues.forEach(val => {
+                            const tag = document.createElement('div');
+                            tag.className = 'cat-tag';
+                            tag.innerHTML = `<span>${val}</span><i onclick="removeTag('${instanceId}', '${val}', event)">×</i>`;
+                            selectBox.appendChild(tag);
+                        });
+                    }
+
+                    const options = optionsList.querySelectorAll('.cat-option');
+                    options.forEach(opt => {
+                        if (selectedValues.includes(opt.dataset.value)) opt.classList.add('selected');
+                        else opt.classList.remove('selected');
+                    });
+
+                    hiddenInput.value = selectedValues.join(', ');
+                }
+
+                function toggleDropdown(e) {
+                    if(e) e.stopPropagation();
+                    const isOpen = dropdown.classList.contains('show');
+                    if (isOpen) {
+                        dropdown.classList.remove('show');
+                        selectBox.classList.remove('active');
+                    } else {
+                        dropdown.classList.add('show');
+                        selectBox.classList.add('active');
+                        searchInput.focus();
+                    }
+                }
+
+                searchInput.addEventListener('input', (e) => {
+                    const term = e.target.value.toLowerCase();
+                    const groups = optionsList.querySelectorAll('.cat-group-label');
+                    const options = optionsList.querySelectorAll('.cat-option');
+
+                    options.forEach(opt => {
+                        opt.classList.toggle('hidden-option', !opt.textContent.toLowerCase().includes(term));
+                    });
+
+                    groups.forEach(group => {
+                        let hasVisible = false;
+                        let nextEl = group.nextElementSibling;
+                        while(nextEl && !nextEl.classList.contains('cat-group-label')) {
+                            if (!nextEl.classList.contains('hidden-option')) { hasVisible = true; break; }
+                            nextEl = nextEl.nextElementSibling;
+                        }
+                        group.classList.toggle('hidden-option', !hasVisible);
+                    });
+                });
+
+                selectBox.addEventListener('click', toggleDropdown);
+                document.addEventListener('click', (e) => {
+                    if (!wrapper.contains(e.target)) {
+                        dropdown.classList.remove('show');
+                        selectBox.classList.remove('active');
+                    }
+                });
+
+                init();
+            });
+
+            window.removeTag = function(instanceId, value, event) {
+                event.stopPropagation();
+                const wrapper = event.target.closest('.cat-select-wrapper');
+                const option = wrapper.querySelector(`.cat-option[data-value="${value}"]`);
+                if(option) option.click();
+            };
+        });
+    </script>
+</body>
+</html>
